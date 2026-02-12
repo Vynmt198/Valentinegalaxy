@@ -650,9 +650,13 @@
       display: none;
     }
     .album-page-left.album-cover::after {
-      content: 'Album';
-      color: rgba(255,255,255,0.5);
-      font-size: 0.95rem;
+      content: 'Album cụa 2 đứa siu cu te đáng iu';
+      color: rgba(255, 135, 201, 0.6);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 0 1rem;
+      display: block;
+      max-width: 100%;
     }
     .album-page-right-wrap {
       width: 50%;
@@ -872,14 +876,14 @@
         <div class="album-book-pages">
           <div class="album-page-left album-cover" id="albumPageLeft" data-cover="true"></div>
           <div class="album-page-right-wrap" id="albumRightWrap">
-            <div class="album-page-right-bg" id="albumRightBg"><div class="album-frame"><img id="albumImgRightBg" src="" alt=""></div><span class="album-end-text" id="albumEndText">Hết</span></div>
+            <div class="album-page-right-bg" id="albumRightBg"><div class="album-frame"><img id="albumImgRightBg" src="" alt=""></div><span class="album-end-text" id="albumEndText">End of Album</span></div>
             <div class="album-flip" id="albumFlip">
               <div class="album-face album-face-front"><div class="album-frame"><img id="albumImgFlipFront" src="" alt=""></div></div>
               <div class="album-face album-face-back"><div class="album-frame"><img id="albumImgFlipBack" src="" alt=""></div></div>
             </div>
           </div>
         </div>
-        <span class="album-hint" id="albumHint">Ấn vào sách để lật trang (4 lần)</span>
+        <span class="album-hint" id="albumHint">Ấn vào để lật sang trang kế tiếp</span>
       </div>
     </div>
   </div>
@@ -898,8 +902,8 @@
         body: `Gửi em bé iu của bột,
 
 Valentine này anh chúc em sẽ luôn hạnh phúc, khỏe mạnh và cười thật nhiều nữa. Anh mong em sẽ luôn bên anh như thế này nhá!
-
-Yêu em.`,
+Anh nhất định sẽ tiếp tục ở bên cạnh và chăm sóc em thật nhiều, yêu em thật nhiều nữa
+Love you so!.`,
         sign: '— Bột iu của em'
       },
       images: [
@@ -1205,7 +1209,7 @@ Yêu em.`,
             cardImageWrap.style.justifyContent = 'center';
             cardImageWrap.style.color = '#a07080';
             cardImageWrap.style.fontSize = '0.9rem';
-            cardImageWrap.textContent = 'Valentine';  
+            cardImageWrap.textContent = 'Lời chúc Valentine từ Botiu';  
           };
           cardImageWrap.appendChild(cardImg);
         } else {
@@ -1323,7 +1327,7 @@ Yêu em.`,
       albumImgRightBg.style.display = getAlbumRightImage(1) ? '' : 'none';
       var endText = document.getElementById('albumEndText');
       if (endText) endText.style.display = 'none';
-      albumHint.textContent = 'Ấn vào sách để lật trang (4 lần)';
+      albumHint.textContent = 'Ấn vào để lật sang trang';
       albumOverlay.classList.add('show');
       document.body.style.overflow = 'hidden';
       albumBook.classList.remove('album-visible');
@@ -1371,9 +1375,9 @@ Yêu em.`,
       }
       albumFlipping = false;
       if (albumSpreadIndex >= 4) {
-        albumHint.textContent = 'Đã xem hết';
+        albumHint.textContent = 'Tới đây là hết òi em bé oi';
       } else {
-        albumHint.textContent = 'Ấn để lật tiếp (' + (4 - albumSpreadIndex) + ' lần nữa)';
+        albumHint.textContent = 'Ấn để lật tiếp nha';
       }
     }
 
