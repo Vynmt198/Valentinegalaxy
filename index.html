@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <title>Valentine — Trái tim của bạn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      background: #0a0a0a;
+      overflow: hidden;
+      font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+      touch-action: manipulation;
+    }
+
+    /* ========== GALAXY CANVAS ========== */
+    #galaxyCanvas {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    #galaxyCanvas.heart-phase {
+      z-index: 6;
+    }
+
+    /* ========== TRÁI TIM MOSAIC (ẩn – chỉ dùng trái tim galaxy tụ) ========== */
+    .center-stage {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .center-stage .mosaic-heart-wrap {
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .center-stage.heart-visible .mosaic-heart-wrap {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .mosaic-heart-wrap {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      cursor: pointer;
+      pointer-events: none;
+    }
+
+    .mosaic-heart-wrap:active {
+      transform: scale(0.96);
+    }
+
+    .mini-heart {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      transition: transform 0.25s ease;
+    }
+
+    .mini-heart svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 8px rgba(232, 160, 184, 0.5));
+    }
+
+    .mosaic-heart-wrap:hover .mini-heart {
+      transform: scale(1.08);
+    }
+
+    /* ========== BOX CÂU HỎI (hiện khi ấn trái tim) ========== */
+    .question-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .question-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .question-box {
+      max-width: 340px;
+      width: 100%;
+      padding: 1.75rem 1.5rem;
+      background: linear-gradient(165deg, rgba(28, 20, 24, 0.98), rgba(18, 12, 15, 0.98));
+      border: 1px solid rgba(232, 160, 184, 0.3);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03);
+      text-align: center;
+      transform: scale(0.9);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .question-overlay.show .question-box {
+      transform: scale(1);
+    }
+
+    .question-box .label {
+      display: block;
+      color: #e8b4c4;
+      font-size: 1.1rem;
+      letter-spacing: 0.02em;
+      margin-bottom: 1rem;
+      line-height: 1.45;
+    }
+
+    .question-box input[type="text"] {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-family: inherit;
+      font-size: 1rem;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(232, 160, 184, 0.4);
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .question-box input:focus {
+      border-color: rgba(232, 160, 184, 0.7);
+      box-shadow: 0 0 0 3px rgba(232, 160, 184, 0.15);
+    }
+
+    .question-box input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .question-box .btn {
+      display: inline-block;
+      padding: 0.6rem 1.5rem;
+      font-family: inherit;
+      font-size: 1rem;
+      color: #0a0a0a;
+      background: linear-gradient(145deg, #e8a0b8, #d87090);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .question-box .btn:hover {
+      opacity: 0.95;
+      transform: scale(1.03);
+      box-shadow: 0 4px 20px rgba(216, 112, 144, 0.4);
+    }
+
+    /* ========== MÀN HÌNH LỜI CHÚC (sau khi đúng tên, 3s) ========== */
+    .greeting-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .greeting-screen.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .greeting-paper {
+      max-width: 420px;
+      width: 100%;
+      padding: 2.5rem 2rem;
+      background: linear-gradient(to bottom, #fffef9 0%, #fdf2f0 50%, #fce8ec 100%);
+      border-radius: 4px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(216, 112, 144, 0.2);
+      text-align: center;
+      transform: scale(0.95);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center center;
+    }
+
+    .greeting-screen.show .greeting-paper {
+      transform: scale(1);
+    }
+
+    .greeting-paper .message {
+      color: #6d3d4d;
+      font-size: 1.15rem;
+      line-height: 1.75;
+      white-space: pre-line;
+    }
+
+    /* ========== HIỆU ỨNG GẤP ========== */
+    .greeting-screen {
+      perspective: 800px;
+    }
+
+    .greeting-screen.folding .greeting-paper {
+      animation: foldPaper 1s ease-in-out forwards;
+    }
+
+    @keyframes foldPaper {
+      0% { transform: scale(1) rotateY(0deg); opacity: 1; }
+      40% { transform: scale(1.02) rotateY(0deg); opacity: 1; }
+      50% { transform: scale(0.98) rotateY(45deg); opacity: 0.95; }
+      75% { transform: scale(0.4) rotateY(90deg); opacity: 0.6; }
+      100% { transform: scale(0.15) rotateY(90deg); opacity: 0; }
+    }
+
+    /* ========== BAO THƯ (sau khi gấp) ========== */
+    .envelope-center-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .envelope-center-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .envelope-center-box {
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-center-box:hover {
+      transform: scale(1.06);
+    }
+
+    .envelope-center-box .envelope-big {
+      width: 180px;
+      height: 130px;
+      margin: 0 auto 1.25rem;
+      position: relative;
+      background: linear-gradient(145deg, #fdf5f8 0%, #f0dce4 100%);
+      border-radius: 4px;
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(216, 112, 144, 0.35);
+      transition: box-shadow 0.3s ease;
+      perspective: 400px;
+    }
+
+    .envelope-center-box:hover .envelope-big {
+      box-shadow: 0 18px 50px rgba(216, 112, 144, 0.25);
+    }
+
+    .envelope-center-box .envelope-big .flap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 65px 90px 65px 90px;
+      border-color: #e8c0d0 transparent transparent transparent;
+      border-radius: 2px 2px 0 0;
+      transform-origin: 50% 0%;
+      transition: transform 0.6s ease;
+    }
+
+    .envelope-center-overlay.opened .envelope-center-box .envelope-big .flap {
+      transform: rotateX(-175deg);
+    }
+
+    .envelope-center-box .envelope-big .body {
+      position: absolute;
+      left: 15px;
+      top: 80px;
+      right: 15px;
+      bottom: 15px;
+      border: 1px solid rgba(200, 150, 165, 0.4);
+      border-top: none;
+      border-radius: 0 0 4px 4px;
+      background: #fdf8fa;
+    }
+
+    .envelope-center-box .open-hint {
+      display: block;
+      color: rgba(232, 200, 210, 0.95);
+      font-size: 1rem;
+    }
+
+    .envelope-center-overlay.opened .open-hint {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ========== OVERLAY NỘI DUNG THƯ (3 ảnh + 1 thiệp) ========== */
+    .envelope-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .envelope-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .envelope-content-box {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      min-height: 400px;
+      max-height: 90vh;
+      margin: auto;
+      transform: scale(0.9);
+      transition: transform 0.4s ease;
+    }
+
+    .envelope-overlay.show .envelope-content-box {
+      transform: scale(1);
+    }
+
+    /* 8 ảnh nằm xung quanh thiệp (z-index cao hơn thiệp để không bị che) */
+    .envelope-images {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .envelope-images .img-wrap {
+      position: absolute;
+      z-index: 5;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      animation: popOut 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+      pointer-events: auto;
+      border: 6px solid #fff;
+    }
+
+    .envelope-images .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Ảnh đặt sát rìa, thiệp nhỏ hơn ở giữa → ảnh lộ rõ xung quanh */
+    .envelope-images .img-wrap:nth-child(1) { width: 200px; height: 150px; left: 0; top: 0; animation-delay: 0.05s; --r: -6deg; }
+    .envelope-images .img-wrap:nth-child(2) { width: 175px; height: 132px; left: 12%; top: -2%; animation-delay: 0.1s; --r: 5deg; }
+    .envelope-images .img-wrap:nth-child(3) { width: 188px; height: 141px; right: 10%; top: 0; animation-delay: 0.15s; --r: -4deg; }
+    .envelope-images .img-wrap:nth-child(4) { width: 165px; height: 124px; right: 0; top: 28%; animation-delay: 0.2s; --r: 6deg; }
+    .envelope-images .img-wrap:nth-child(5) { width: 192px; height: 144px; left: 0; top: 48%; animation-delay: 0.25s; --r: -5deg; }
+    .envelope-images .img-wrap:nth-child(6) { width: 178px; height: 133px; left: 5%; bottom: 5%; animation-delay: 0.3s; --r: 4deg; }
+    .envelope-images .img-wrap:nth-child(7) { width: 210px; height: 158px; right: 0; bottom: 0; animation-delay: 0.35s; --r: -3deg; }
+    .envelope-images .img-wrap:nth-child(8) { width: 170px; height: 128px; right: 18%; bottom: -2%; animation-delay: 0.4s; --r: 7deg; }
+
+    @keyframes popOut {
+      0% { transform: scale(0) rotate(0deg); opacity: 0; }
+      60% { opacity: 1; }
+      100% { transform: scale(1) rotate(var(--r, 0deg)); opacity: 1; }
+    }
+
+    .envelope-images .img-wrap { transform: rotate(var(--r, 0deg)); }
+
+    /* Thiệp: nhỏ hơn, nằm giữa để ảnh bao quanh rõ */
+    .envelope-card {
+      position: relative;
+      z-index: 2;
+      margin: 2rem auto 1.5rem;
+      max-width: 340px;
+      width: 90%;
+      background: linear-gradient(to bottom, #fffef9 0%, #fdf6f2 100%);
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(232, 180, 196, 0.25);
+      overflow: hidden;
+      animation: popOut 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s backwards;
+      overflow-y: auto;
+      max-height: calc(90vh - 3rem);
+    }
+
+    .envelope-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #d87090, #e8a0b8);
+      border-radius: 12px 12px 0 0;
+    }
+
+    /* Phần đầu thiệp (màu hồng/ảnh) thu nhỏ để nội dung chữ nổi bật */
+    .envelope-card .card-image-wrap {
+      width: 100%;
+      max-height: 100px;
+      aspect-ratio: 16/5;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f8e8ee, #e8c8d4);
+    }
+
+    .envelope-card .card-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .envelope-card .card-text {
+      padding: 1.25rem 1.5rem 1.5rem;
+    }
+
+    .envelope-card .letter-title {
+      font-size: 1.15rem;
+      color: #a05068;
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .envelope-card .letter-body {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #3d3d3d;
+      white-space: pre-line;
+    }
+
+    .envelope-card .letter-sign {
+      margin-top: 1.25rem;
+      text-align: right;
+      font-style: italic;
+      color: #6d5a62;
+      font-size: 0.95rem;
+    }
+
+    .close-envelope-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 38px;
+      height: 38px;
+      border: none;
+      background: rgba(168, 80, 100, 0.12);
+      color: #a05068;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
+      z-index: 15;
+    }
+
+    .close-envelope-btn:hover {
+      background: rgba(168, 80, 100, 0.25);
+    }
+
+    @media (max-width: 600px) {
+      .envelope-images .img-wrap:nth-child(1) { width: 95px; height: 71px; left: 0; top: 1%; --r: -6deg; }
+      .envelope-images .img-wrap:nth-child(2) { width: 88px; height: 66px; left: 28%; top: 0; --r: 5deg; }
+      .envelope-images .img-wrap:nth-child(3) { width: 92px; height: 69px; right: 0; top: 2%; --r: -4deg; }
+      .envelope-images .img-wrap:nth-child(4) { width: 82px; height: 62px; right: 0; top: 20%; --r: 6deg; }
+      .envelope-images .img-wrap:nth-child(5) { width: 90px; height: 68px; left: 0; top: 35%; --r: -5deg; }
+      .envelope-images .img-wrap:nth-child(6) { width: 85px; height: 64px; left: 2%; bottom: 22%; --r: 4deg; }
+      .envelope-images .img-wrap:nth-child(7) { width: 100px; height: 75px; right: 2%; bottom: 10%; --r: -3deg; }
+      .envelope-images .img-wrap:nth-child(8) { width: 80px; height: 60px; right: 25%; bottom: 1%; --r: 7deg; }
+      .envelope-card { margin: 1.75rem 1rem 1rem; }
+      .envelope-card .card-text { padding: 1.25rem 1.25rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="galaxyCanvas"></canvas>
+
+  <div class="center-stage" id="centerStage">
+    <div class="mosaic-heart-wrap" id="mosaicHeartWrap">
+      <div id="mosaicHeart"></div>
+    </div>
+  </div>
+
+  <div class="question-overlay" id="questionOverlay">
+    <div class="question-box">
+      <span class="label">Chồng em tên là gì?</span>
+      <input type="text" id="nameInput" placeholder="Nhập tên..." autocomplete="off">
+      <button type="button" class="btn" id="nameSubmit">Gửi</button>
+    </div>
+  </div>
+
+  <div class="greeting-screen" id="greetingScreen">
+    <div class="greeting-paper">
+      <p class="message" id="greetingMessage"></p>
+    </div>
+  </div>
+
+  <div class="envelope-center-overlay" id="envelopeCenterOverlay">
+    <div class="envelope-center-box" id="envelopeCenterTrigger">
+      <div class="envelope-big">
+        <div class="flap"></div>
+        <div class="body"></div>
+      </div>
+      <span class="open-hint">Ấn vào để mở thư</span>
+    </div>
+  </div>
+
+  <div class="envelope-overlay" id="envelopeOverlay">
+    <div class="envelope-content-box">
+      <div class="envelope-images" id="envelopeImages"></div>
+      <div class="envelope-card">
+        <button type="button" class="close-envelope-btn" id="closeEnvelopeBtn" aria-label="Đóng">×</button>
+        <div class="card-image-wrap" id="cardImageWrap"></div>
+        <div class="card-text">
+          <div class="letter-title" id="letterTitle"></div>
+          <div class="letter-body" id="letterBody"></div>
+          <div class="letter-sign" id="letterSign"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== CẤU HÌNH ==========
+    const CONFIG = {
+      correctName: 'janet',
+      greetingText: 'Bột iu chào em bé iu.\nAnh chúc em bé iu Valentine vui vẻ nháaaaaaa!',
+      greetingDuration: 3000,
+      senderName: 'Bột iu',
+      letter: {
+        title: 'Valentine đầu tiên',
+        body: `Gửi em bé iu của bột,
+
+Valentine này anh chúc em sẽ luôn hạnh phúc, khỏe mạnh và cười thật nhiều nữa. Anh mong em sẽ luôn bên anh như thế này nhá!
+
+Yêu em.`,
+        sign: '— Bột iu của em'
+      },
+      images: [
+        'images/photo1.jpg', 'images/photo2.jpg', 'images/photo3.jpg',
+        'images/photo4.jpg', 'images/photo5.jpg', 'images/photo6.jpg',
+        'images/photo7.jpg'
+      ],
+      cardImage: 'images/card.jpg'
+    };
+
+    // ----- Heart shape (parametric) -----
+    function pointOnHeart(t) {
+      return {
+        x: 160 * Math.pow(Math.sin(t), 3),
+        y: 130 * Math.cos(t) - 50 * Math.cos(2 * t) - 20 * Math.cos(3 * t) - 10 * Math.cos(4 * t) + 25
+      };
+    }
+    var heartDisplayScale = 0.78;
+
+    function insideHeart(x, y) {
+      x = (x - 0.5) * 2.2;
+      y = (y - 0.5) * 2.2;
+      var a = x * x + y * y - 1;
+      return (a * a * a - x * x * y * y * y) <= 0;
+    }
+
+    // ========== GALAXY → TỤ → TRÁI TIM (canvas) ==========
+    (function () {
+      var canvas = document.getElementById('galaxyCanvas');
+      var ctx = canvas.getContext('2d');
+      var centerStage = document.getElementById('centerStage');
+      var cx = 0, cy = 0;
+
+      var Phase = { GALAXY: 0, CONVERGE: 1, HEART: 2 };
+      var phase = Phase.GALAXY;
+      var phaseTime = 0;
+      var totalParticles = 1000;
+      var particles = [];
+      var convergeDuration = 7.2;
+      var galaxyRotateSpeed = 0.32;
+      var galaxyRadius = 0;
+      var galaxyDuration = 3.0;
+      var heartClickRadius = 140;
+
+      function resize() {
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+        cx = canvas.width / 2;
+        cy = canvas.height / 2;
+      }
+
+      function initGalaxy() {
+        particles = [];
+        for (var i = 0; i < totalParticles; i++) {
+          var angle = (i / totalParticles) * Math.PI * 2 + Math.random() * 0.4;
+          var r = 140 + Math.random() * 320;
+          var x = Math.cos(angle) * r;
+          var y = Math.sin(angle) * r * 0.5;
+          particles.push({
+            x: x, y: y,
+            targetX: 0, targetY: 0,
+            angle: angle,
+            radius: r,
+            size: 2.2 + Math.random() * 1.8,
+            twinkle: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function initConverge() {
+        for (var i = 0; i < particles.length; i++) {
+          var t = -Math.PI + (i / particles.length) * 2 * Math.PI;
+          var p = pointOnHeart(t);
+          particles[i].targetX = p.x * heartDisplayScale;
+          particles[i].targetY = -p.y * heartDisplayScale;
+        }
+      }
+
+      function drawParticle(p, progress) {
+        var x = cx + p.x;
+        var y = cy + p.y;
+        var alpha = 0.5 + 0.5 * Math.sin(p.twinkle + phaseTime * 3);
+        ctx.fillStyle = 'rgba(232, 160, 184, ' + alpha + ')';
+        ctx.beginPath();
+        ctx.arc(x, y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 200, 220, ' + alpha * 0.6 + ')';
+        ctx.beginPath();
+        ctx.arc(x, y, p.size * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function draw() {
+        phaseTime += 0.016;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (phase === Phase.GALAXY) {
+          galaxyRadius = Math.min(1, phaseTime / galaxyDuration) * 1;
+          var rot = phaseTime * galaxyRotateSpeed;
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            p.x = Math.cos(p.angle + rot) * p.radius * galaxyRadius;
+            p.y = Math.sin(p.angle + rot) * p.radius * 0.5 * galaxyRadius;
+            drawParticle(p, phaseTime);
+          }
+          if (phaseTime >= galaxyDuration) {
+            phase = Phase.CONVERGE;
+            phaseTime = 0;
+            initConverge();
+          }
+        } else if (phase === Phase.CONVERGE) {
+          var lerp = 0.032;
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            p.x += (p.targetX - p.x) * lerp;
+            p.y += (p.targetY - p.y) * lerp;
+            drawParticle(p, phaseTime);
+          }
+          if (phaseTime >= convergeDuration) {
+            phase = Phase.HEART;
+            phaseTime = 0;
+            canvas.classList.add('heart-phase');
+            canvas.style.pointerEvents = 'auto';
+            canvas.style.cursor = 'pointer';
+            function checkHeartHit(clientX, clientY) {
+              var rect = canvas.getBoundingClientRect();
+              var scaleX = canvas.width / rect.width;
+              var scaleY = canvas.height / rect.height;
+              var px = (clientX - rect.left) * scaleX - cx;
+              var py = (clientY - rect.top) * scaleY - cy;
+              return px * px + py * py <= heartClickRadius * heartClickRadius;
+            }
+            function triggerOpenQuestion() {
+              canvas.removeEventListener('click', onHeartClick);
+              canvas.removeEventListener('touchend', onHeartTouch);
+              canvas.classList.remove('heart-phase');
+              canvas.style.pointerEvents = 'none';
+              canvas.style.cursor = '';
+              window.dispatchEvent(new CustomEvent('openQuestion'));
+            }
+            function onHeartClick(e) {
+              if (checkHeartHit(e.clientX, e.clientY)) triggerOpenQuestion();
+            }
+            function onHeartTouch(e) {
+              if (e.changedTouches && e.changedTouches[0] && checkHeartHit(e.changedTouches[0].clientX, e.changedTouches[0].clientY)) {
+                e.preventDefault();
+                triggerOpenQuestion();
+              }
+            }
+            canvas.addEventListener('click', onHeartClick);
+            canvas.addEventListener('touchend', onHeartTouch, { passive: false });
+          }
+        } else if (phase === Phase.HEART) {
+          for (var i = 0; i < particles.length; i++) {
+            drawParticle(particles[i], phaseTime);
+          }
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      initGalaxy();
+      requestAnimationFrame(draw);
+    })();
+
+    // ----- Mosaic heart (mini hearts) -----
+    var mosaic = document.getElementById('mosaicHeart');
+    var cols = 18, rows = 18;
+    var cellW = 200 / cols, cellH = 200 / rows;
+    var miniHeartSvg = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var cx = (c + 0.5) / cols, cy = (r + 0.5) / rows;
+        if (!insideHeart(cx, cy)) continue;
+        var div = document.createElement('div');
+        div.className = 'mini-heart';
+        div.innerHTML = miniHeartSvg;
+        div.style.color = '#e8a0b8';
+        div.style.left = (c * cellW) + 'px';
+        div.style.top = (r * cellH) + 'px';
+        mosaic.appendChild(div);
+      }
+    }
+
+    // ========== FLOW: TRÁI TIM → CÂU HỎI → LỜI CHÚC (3s) → GẤP → BAO THƯ → MỞ THƯ ==========
+    var mosaicHeartWrap = document.getElementById('mosaicHeartWrap');
+    var questionOverlay = document.getElementById('questionOverlay');
+    var nameInput = document.getElementById('nameInput');
+    var nameSubmit = document.getElementById('nameSubmit');
+    var greetingScreen = document.getElementById('greetingScreen');
+    var greetingMessage = document.getElementById('greetingMessage');
+    var envelopeCenterOverlay = document.getElementById('envelopeCenterOverlay');
+    var envelopeCenterTrigger = document.getElementById('envelopeCenterTrigger');
+    var envelopeOverlay = document.getElementById('envelopeOverlay');
+    var envelopeImages = document.getElementById('envelopeImages');
+    var cardImageWrap = document.getElementById('cardImageWrap');
+    var letterTitle = document.getElementById('letterTitle');
+    var letterBody = document.getElementById('letterBody');
+    var letterSign = document.getElementById('letterSign');
+    var closeEnvelopeBtn = document.getElementById('closeEnvelopeBtn');
+
+    greetingMessage.textContent = CONFIG.greetingText;
+    letterTitle.textContent = CONFIG.letter.title;
+    letterBody.textContent = CONFIG.letter.body;
+    letterSign.textContent = CONFIG.letter.sign;
+
+    window.addEventListener('openQuestion', openQuestion);
+    mosaicHeartWrap.addEventListener('click', openQuestion);
+    mosaicHeartWrap.addEventListener('touchend', function (e) {
+      e.preventDefault();
+      openQuestion();
+    }, { passive: false });
+
+    function openQuestion() {
+      questionOverlay.classList.add('show');
+      setTimeout(function () { nameInput.focus(); }, 300);
+    }
+
+    nameSubmit.addEventListener('click', submitName);
+    nameInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') submitName();
+    });
+
+    function submitName() {
+      var name = (nameInput.value || '').trim();
+      if (!name) return;
+      if (name.toLowerCase() === CONFIG.correctName.toLowerCase()) {
+        questionOverlay.classList.remove('show');
+        greetingScreen.classList.add('show');
+        setTimeout(function () {
+          greetingScreen.classList.add('folding');
+          setTimeout(function () {
+            greetingScreen.classList.remove('show', 'folding');
+            envelopeCenterOverlay.classList.add('show');
+          }, 1000);
+        }, CONFIG.greetingDuration);
+      } else {
+        nameInput.value = '';
+        nameInput.placeholder = 'Hình như hỏng phải ời á, em nhập lại i';
+        nameInput.focus();  
+      }
+    }
+
+    function openLetter() {
+      envelopeCenterOverlay.classList.add('opened');
+      setTimeout(function () {
+        envelopeCenterOverlay.classList.remove('show', 'opened');
+        envelopeOverlay.classList.add('show');
+        document.body.style.overflow = 'hidden';
+        envelopeImages.innerHTML = '';
+        CONFIG.images.forEach(function (src, i) {
+          var wrap = document.createElement('div');
+          wrap.className = 'img-wrap';
+          var img = document.createElement('img');
+          img.src = src;
+          img.alt = 'Ảnh ' + (i + 1);
+          img.onerror = function () {
+            img.remove();
+            wrap.style.background = 'linear-gradient(135deg, #f8e8ee, #e8c8d4)';
+            wrap.style.minHeight = '60px';
+            wrap.style.display = 'flex';
+            wrap.style.alignItems = 'center';
+            wrap.style.justifyContent = 'center';
+            wrap.style.color = '#a07080';
+            wrap.style.fontSize = '0.75rem';
+            wrap.textContent = 'Ảnh ' + (i + 1);
+          };
+          wrap.appendChild(img);
+          envelopeImages.appendChild(wrap);
+        });
+        cardImageWrap.innerHTML = '';
+        if (CONFIG.cardImage) {
+          var cardImg = document.createElement('img');
+          cardImg.src = CONFIG.cardImage;
+          cardImg.alt = 'Thiệp';
+          cardImg.onerror = function () {
+            cardImageWrap.style.minHeight = '120px';
+            cardImageWrap.style.display = 'flex';
+            cardImageWrap.style.alignItems = 'center';
+            cardImageWrap.style.justifyContent = 'center';
+            cardImageWrap.style.color = '#a07080';
+            cardImageWrap.style.fontSize = '0.9rem';
+            cardImageWrap.textContent = 'Valentine';  
+          };
+          cardImageWrap.appendChild(cardImg);
+        } else {
+          cardImageWrap.style.display = 'none';
+        }
+      }, 600);
+    }
+
+    envelopeCenterTrigger.addEventListener('click', openLetter);
+    envelopeCenterTrigger.addEventListener('touchend', function (e) {
+      e.preventDefault();
+      openLetter();
+    }, { passive: false });
+
+    function closeEnvelope() {
+      envelopeOverlay.classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    closeEnvelopeBtn.addEventListener('click', closeEnvelope);
+    envelopeOverlay.addEventListener('click', function (e) {
+      if (e.target === envelopeOverlay) closeEnvelope();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeEnvelope();
+    });
+  </script>
+</body>
+</html>
