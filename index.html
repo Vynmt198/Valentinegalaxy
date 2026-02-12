@@ -438,6 +438,21 @@
       transform: scale(1);
       transition: opacity 0.45s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
       pointer-events: auto;
+      cursor: pointer;
+      transform-style: preserve-3d;
+    }
+    .envelope-card.folding {
+      animation: foldIntoEnvelope 1.15s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      pointer-events: none;
+    }
+    .envelope-content-box.folding {
+      perspective: 1200px;
+    }
+    @keyframes foldIntoEnvelope {
+      0% { transform: scale(1) rotateY(0deg); opacity: 1; }
+      35% { transform: scale(1.02) rotateY(15deg); opacity: 1; }
+      70% { transform: scale(0.5) rotateY(85deg); opacity: 0.7; }
+      100% { transform: scale(0.2) rotateY(90deg); opacity: 0; }
     }
 
     .envelope-card::before {
@@ -517,6 +532,277 @@
       background: rgba(168, 80, 100, 0.25);
     }
 
+    /* ========== ALBUM SÁCH 8 ẢNH – LẬT 4 LẦN ========== */
+    .album-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    .album-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    .album-center-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+    }
+    .album-book {
+      width: 100%;
+      max-width: 520px;
+      height: 340px;
+      max-height: 65vh;
+      position: relative;
+      perspective: 2200px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+    }
+    .album-book.album-visible {
+      animation: albumAppear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes albumAppear {
+      0% { opacity: 0; transform: scale(0.94); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .album-book-pages {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05), inset 0 1px 0 rgba(255,255,255,0.03);
+      transform-style: preserve-3d;
+    }
+    .album-page-left {
+      width: 50%;
+      height: 100%;
+      position: relative;
+      background: #1a1a1a;
+      overflow: hidden;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+    .album-page-left .album-frame {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      background: linear-gradient(145deg, rgba(232, 160, 184, 0.15) 0%, rgba(216, 112, 144, 0.12) 50%, rgba(200, 90, 120, 0.18) 100%);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(232, 160, 184, 0.45);
+      box-shadow: inset 0 0 30px rgba(232, 180, 200, 0.08);
+      position: relative;
+    }
+    .album-page-left .album-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='15' cy='100' r='6' fill='rgba(255,255,255,0.08)'/%3E%3Ccircle cx='50' cy='95' r='9' fill='rgba(255,255,255,0.06)'/%3E%3Ccircle cx='85' cy='100' r='5' fill='rgba(255,255,255,0.07)'/%3E%3Ccircle cx='30' cy='98' r='7' fill='rgba(255,255,255,0.05)'/%3E%3Ccircle cx='70' cy='97' r='8' fill='rgba(255,255,255,0.06)'/%3E%3C/svg%3E") repeat-x bottom;
+      background-size: 120px 120px;
+      opacity: 0.9;
+      animation: albumBubblesRise 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .album-page-left .album-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='100' r='7' fill='rgba(255,255,255,0.05)'/%3E%3Ccircle cx='90' cy='98' r='5' fill='rgba(255,255,255,0.07)'/%3E%3Ccircle cx='25' cy='96' r='8' fill='rgba(255,255,255,0.04)'/%3E%3C/svg%3E") repeat-x bottom;
+      background-size: 120px 120px;
+      opacity: 0.8;
+      animation: albumBubblesRise 7s ease-in-out infinite 1s;
+      pointer-events: none;
+    }
+    @keyframes albumBubblesRise {
+      0% { transform: translateY(0); opacity: 0.7; }
+      100% { transform: translateY(-120px); opacity: 0.25; }
+    }
+    .album-page-left .album-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .album-page-left.album-cover {
+      background: linear-gradient(145deg, #2d2230 0%, #1a1620 100%);
+      padding: 10px;
+    }
+    .album-page-left.album-cover .album-frame {
+      display: none;
+    }
+    .album-page-left.album-cover::after {
+      content: 'Album';
+      color: rgba(255,255,255,0.5);
+      font-size: 0.95rem;
+    }
+    .album-page-right-wrap {
+      width: 50%;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+      transform-style: preserve-3d;
+    }
+    .album-page-right-bg {
+      position: absolute;
+      inset: 0;
+      background: #1a1a1a;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .album-page-right-bg .album-frame,
+    .album-face .album-frame {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, rgba(232, 160, 184, 0.15) 0%, rgba(216, 112, 144, 0.12) 50%, rgba(200, 90, 120, 0.18) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid rgba(232, 160, 184, 0.45);
+      box-shadow: inset 0 0 30px rgba(232, 180, 200, 0.08);
+      position: relative;
+    }
+    .album-page-right-bg .album-frame::before,
+    .album-face .album-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='15' cy='100' r='6' fill='rgba(255,255,255,0.08)'/%3E%3Ccircle cx='50' cy='95' r='9' fill='rgba(255,255,255,0.06)'/%3E%3Ccircle cx='85' cy='100' r='5' fill='rgba(255,255,255,0.07)'/%3E%3Ccircle cx='30' cy='98' r='7' fill='rgba(255,255,255,0.05)'/%3E%3Ccircle cx='70' cy='97' r='8' fill='rgba(255,255,255,0.06)'/%3E%3C/svg%3E") repeat-x bottom;
+      background-size: 120px 120px;
+      opacity: 0.9;
+      animation: albumBubblesRise 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .album-page-right-bg .album-frame::after,
+    .album-face .album-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='100' r='7' fill='rgba(255,255,255,0.05)'/%3E%3Ccircle cx='90' cy='98' r='5' fill='rgba(255,255,255,0.07)'/%3E%3Ccircle cx='25' cy='96' r='8' fill='rgba(255,255,255,0.04)'/%3E%3C/svg%3E") repeat-x bottom;
+      background-size: 120px 120px;
+      opacity: 0.8;
+      animation: albumBubblesRise 7s ease-in-out infinite 1s;
+      pointer-events: none;
+    }
+    .album-page-right-bg .album-frame img,
+    .album-face .album-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .album-flip {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transform-origin: left center;
+      transition: transform 0.95s cubic-bezier(0.25, 0.1, 0.25, 1);
+      z-index: 1;
+      will-change: transform;
+    }
+    .album-flip.flipping {
+      transform: rotateY(-180deg);
+    }
+    .album-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      background: linear-gradient(160deg, #2a2025 0%, #1a1619 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      box-sizing: border-box;
+      transform-style: preserve-3d;
+    }
+    .album-face-front {
+      z-index: 1;
+    }
+    .album-face-back {
+      transform: rotateY(180deg);
+      z-index: 0;
+    }
+    .album-page-right-wrap.album-end .album-page-right-bg {
+      background: linear-gradient(145deg, #2d2230 0%, #1a1620 100%);
+    }
+    .album-page-right-bg .album-end-text {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.45);
+      font-size: 0.95rem;
+    }
+    .album-page-right-wrap.album-end .album-page-right-bg .album-end-text {
+      display: flex;
+    }
+    .album-page-right-wrap.album-end .album-page-right-bg .album-frame {
+      display: none;
+    }
+    .album-page-right-wrap.album-end .album-page-right-bg img {
+      display: none;
+    }
+    .album-hint {
+      position: absolute;
+      bottom: -2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.65);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .album-close {
+      position: absolute;
+      top: -2.5rem;
+      right: 0.5rem;
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .album-close:hover {
+      background: rgba(255,255,255,0.2);
+    }
+    @media (max-width: 600px) {
+      .album-book { height: 260px; }
+    }
+
     @media (max-width: 600px) {
       .envelope-images .img-wrap:nth-child(1) { width: 95px; height: 71px; left: 0; top: 1%; --r: -6deg; }
       .envelope-images .img-wrap:nth-child(2) { width: 88px; height: 66px; left: 28%; top: 0; --r: 5deg; }
@@ -579,6 +865,25 @@
     </div>
   </div>
 
+  <div class="album-overlay" id="albumOverlay">
+    <div class="album-center-wrap">
+      <button type="button" class="album-close" id="albumCloseBtn" aria-label="Đóng">×</button>
+      <div class="album-book" id="albumBook">
+        <div class="album-book-pages">
+          <div class="album-page-left album-cover" id="albumPageLeft" data-cover="true"></div>
+          <div class="album-page-right-wrap" id="albumRightWrap">
+            <div class="album-page-right-bg" id="albumRightBg"><div class="album-frame"><img id="albumImgRightBg" src="" alt=""></div><span class="album-end-text" id="albumEndText">Hết</span></div>
+            <div class="album-flip" id="albumFlip">
+              <div class="album-face album-face-front"><div class="album-frame"><img id="albumImgFlipFront" src="" alt=""></div></div>
+              <div class="album-face album-face-back"><div class="album-frame"><img id="albumImgFlipBack" src="" alt=""></div></div>
+            </div>
+          </div>
+        </div>
+        <span class="album-hint" id="albumHint">Ấn vào sách để lật trang (4 lần)</span>
+      </div>
+    </div>
+  </div>
+
   <audio id="bgMusic" loop preload="auto" style="display: none;"></audio>
 
   <script>
@@ -603,7 +908,8 @@ Yêu em.`,
         'images/photo7.jpg'
       ],
       cardImage: 'images/card.jpg',
-      backgroundMusic: 'audio/background.mp3'
+      backgroundMusic: 'audio/background.mp3',
+      albumPages: ['images/photo1.jpg', 'images/photo2.jpg', 'images/photo3.jpg', 'images/photo4.jpg', 'images/photo5.jpg', 'images/photo6.jpg', 'images/photo7.jpg', 'images/photo8.jpg']
     };
 
     // ----- Heart shape (parametric) -----
@@ -629,9 +935,10 @@ Yêu em.`,
       var centerStage = document.getElementById('centerStage');
       var cx = 0, cy = 0;
 
-      var Phase = { GALAXY: 0, CONVERGE: 1, HEART: 2 };
-      var phase = Phase.GALAXY;
+      var Phase = { DELAY: 0, GALAXY: 1, CONVERGE: 2, HEART: 3 };
+      var phase = Phase.DELAY;
       var phaseTime = 0;
+      var delayBeforeGalaxy = 1.0;
       var totalParticles = 1000;
       var particles = [];
       var convergeDuration = 5.2;
@@ -692,7 +999,13 @@ Yêu em.`,
         phaseTime += 0.016;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        if (phase === Phase.GALAXY) {
+        if (phase === Phase.DELAY) {
+          if (phaseTime >= delayBeforeGalaxy) {
+            phase = Phase.GALAXY;
+            phaseTime = 0;
+            window.dispatchEvent(new CustomEvent('galaxyStart'));
+          }
+        } else if (phase === Phase.GALAXY) {
           galaxyRadius = Math.min(1, phaseTime / galaxyDuration) * 1;
           var rot = phaseTime * galaxyRotateSpeed;
           for (var i = 0; i < particles.length; i++) {
@@ -810,16 +1123,7 @@ Yêu em.`,
       function tryPlay() {
         bgMusic.play().catch(function () {});
       }
-      tryPlay();
-      function startMusicOnce() {
-        tryPlay();
-        document.removeEventListener('click', startMusicOnce);
-        document.removeEventListener('touchstart', startMusicOnce);
-        document.removeEventListener('keydown', startMusicOnce);
-      }
-      document.addEventListener('click', startMusicOnce);
-      document.addEventListener('touchstart', startMusicOnce);
-      document.addEventListener('keydown', startMusicOnce);
+      window.addEventListener('galaxyStart', tryPlay);
     })();
 
     letterBody.textContent = CONFIG.letter.body;
@@ -938,11 +1242,187 @@ Yêu em.`,
     }
 
     closeEnvelopeBtn.addEventListener('click', closeEnvelope);
+
+    var envelopeCard = document.querySelector('.envelope-card');
+    var envelopeContentBox = document.querySelector('.envelope-content-box');
+    envelopeCard.addEventListener('click', function (e) {
+      if (e.target.closest('.close-envelope-btn')) return;
+      if (!envelopeCard.classList.contains('card-reveal') || envelopeCard.classList.contains('folding')) return;
+      envelopeContentBox.classList.add('folding');
+      envelopeCard.classList.add('folding');
+      envelopeCard.style.transition = 'none';
+      envelopeCard.offsetHeight;
+      envelopeCard.style.transition = '';
+      envelopeCard.addEventListener('animationend', function onFoldEnd() {
+        envelopeCard.removeEventListener('animationend', onFoldEnd);
+        envelopeOverlay.classList.remove('show');
+        document.body.style.overflow = '';
+        envelopeImages.classList.remove('images-fade-out');
+        envelopeCard.classList.remove('card-reveal', 'folding');
+        envelopeCard.classList.add('card-waiting');
+        envelopeContentBox.classList.remove('folding');
+        envelopeCenterOverlay.classList.add('show');
+        setTimeout(function () {
+          openAlbum();
+        }, 450);
+      }, { once: true });
+    });
+
     envelopeOverlay.addEventListener('click', function (e) {
       if (e.target === envelopeOverlay) closeEnvelope();
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeEnvelope();
+    });
+
+    var albumOverlay = document.getElementById('albumOverlay');
+    var albumBook = document.getElementById('albumBook');
+    var albumPageLeft = document.getElementById('albumPageLeft');
+    var albumRightWrap = document.getElementById('albumRightWrap');
+    var albumRightBg = document.getElementById('albumRightBg');
+    var albumImgRightBg = document.getElementById('albumImgRightBg');
+    var albumFlip = document.getElementById('albumFlip');
+    var albumImgFlipFront = document.getElementById('albumImgFlipFront');
+    var albumImgFlipBack = document.getElementById('albumImgFlipBack');
+    var albumHint = document.getElementById('albumHint');
+    var albumCloseBtn = document.getElementById('albumCloseBtn');
+
+    var albumPhotos = (CONFIG.albumPages && CONFIG.albumPages.length >= 8)
+      ? CONFIG.albumPages.slice(0, 8)
+      : (CONFIG.images && CONFIG.images.length >= 8 ? CONFIG.images.slice(0, 8) : []);
+    var albumSpreadIndex = 0;
+    var albumFlipping = false;
+
+    function getAlbumLeftImage(index) {
+      if (index <= 0) return null;
+      var i = index * 2 - 1;
+      return albumPhotos[i] || null;
+    }
+    function getAlbumRightImage(index) {
+      var i = index * 2;
+      return albumPhotos[i] || null;
+    }
+
+    function openAlbum() {
+      albumPhotos = (CONFIG.albumPages && CONFIG.albumPages.length >= 8)
+        ? CONFIG.albumPages.slice(0, 8)
+        : (CONFIG.images && CONFIG.images.length >= 8 ? CONFIG.images.slice(0, 8) : []);
+      if (albumPhotos.length < 8) {
+        while (albumPhotos.length < 8) albumPhotos.push(albumPhotos[albumPhotos.length % albumPhotos.length] || '');
+      }
+      albumSpreadIndex = 0;
+      albumFlipping = false;
+      albumFlip.classList.remove('flipping');
+      albumRightWrap.classList.remove('album-end');
+      albumPageLeft.setAttribute('data-cover', 'true');
+      albumPageLeft.className = 'album-page-left album-cover';
+      albumPageLeft.innerHTML = '';
+      albumImgFlipFront.src = getAlbumRightImage(0) || '';
+      albumImgFlipBack.src = getAlbumLeftImage(1) || '';
+      albumImgRightBg.src = getAlbumRightImage(1) || '';
+      albumImgRightBg.style.display = getAlbumRightImage(1) ? '' : 'none';
+      var endText = document.getElementById('albumEndText');
+      if (endText) endText.style.display = 'none';
+      albumHint.textContent = 'Ấn vào sách để lật trang (4 lần)';
+      albumOverlay.classList.add('show');
+      document.body.style.overflow = 'hidden';
+      albumBook.classList.remove('album-visible');
+      requestAnimationFrame(function () {
+        albumBook.classList.add('album-visible');
+      });
+    }
+
+    function onFlipTransitionEnd() {
+      albumSpreadIndex++;
+      albumFlip.style.transition = 'none';
+      albumFlip.style.transform = 'rotateY(0deg)';
+      albumFlip.offsetHeight;
+      albumFlip.style.transition = '';
+      albumFlip.style.transform = '';
+      albumFlip.classList.remove('flipping');
+      if (albumSpreadIndex >= 1) {
+        albumPageLeft.removeAttribute('data-cover');
+        albumPageLeft.className = 'album-page-left';
+        var leftSrc = getAlbumLeftImage(albumSpreadIndex);
+        if (leftSrc) {
+          var frame = albumPageLeft.querySelector('.album-frame');
+          if (!frame) {
+            frame = document.createElement('div');
+            frame.className = 'album-frame';
+            var leftImg = document.createElement('img');
+            leftImg.alt = 'Trang';
+            frame.appendChild(leftImg);
+            albumPageLeft.innerHTML = '';
+            albumPageLeft.appendChild(frame);
+          }
+          var leftImg = frame.querySelector('img');
+          if (leftImg) leftImg.src = leftSrc;
+        }
+      }
+      albumImgFlipFront.src = getAlbumRightImage(albumSpreadIndex) || '';
+      albumImgFlipBack.src = getAlbumLeftImage(albumSpreadIndex + 1) || '';
+      var nextRight = getAlbumRightImage(albumSpreadIndex + 1);
+      if (albumSpreadIndex >= 4) {
+        albumRightWrap.classList.add('album-end');
+      } else {
+        albumRightWrap.classList.remove('album-end');
+        albumImgRightBg.src = nextRight || '';
+        albumImgRightBg.style.display = nextRight ? '' : 'none';
+      }
+      albumFlipping = false;
+      if (albumSpreadIndex >= 4) {
+        albumHint.textContent = 'Đã xem hết';
+      } else {
+        albumHint.textContent = 'Ấn để lật tiếp (' + (4 - albumSpreadIndex) + ' lần nữa)';
+      }
+    }
+
+    function albumFlipToNext() {
+      if (albumFlipping || albumSpreadIndex >= 4) return;
+      albumFlipping = true;
+      var done = false;
+      function finish(e) {
+        if (e && e.propertyName && e.propertyName !== 'transform') return;
+        if (done) return;
+        done = true;
+        albumFlip.removeEventListener('transitionend', finish);
+        onFlipTransitionEnd();
+      }
+      albumFlip.addEventListener('transitionend', finish);
+      setTimeout(function () {
+        if (!done) finish(null);
+      }, 1000);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          albumFlip.classList.add('flipping');
+        });
+      });
+    }
+
+    albumBook.addEventListener('click', function (e) {
+      e.stopPropagation();
+      albumFlipToNext();
+    });
+    albumBook.addEventListener('touchend', function (e) {
+      e.stopPropagation();
+    }, { passive: true });
+
+    albumCloseBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      albumOverlay.classList.remove('show');
+      document.body.style.overflow = '';
+    });
+    albumOverlay.addEventListener('click', function (e) {
+      if (e.target === albumOverlay) {
+        albumOverlay.classList.remove('show');
+        document.body.style.overflow = '';
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && albumOverlay.classList.contains('show')) {
+        albumOverlay.classList.remove('show');
+        document.body.style.overflow = '';
+      }
     });
   </script>
 </body>
