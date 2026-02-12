@@ -403,7 +403,14 @@
 
     .envelope-images .img-wrap { transform: rotate(var(--r, 0deg)); }
 
-    /* Thiệp: nhỏ hơn, nằm giữa để ảnh bao quanh rõ */
+    /* Sau khi thiệp hiện, ảnh mờ dần và biến mất để chỉ còn thiệp */
+    .envelope-images.images-fade-out {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+
+    /* Thiệp: hiện sau khi ảnh nhảy ra hết (điều khiển bằng .card-waiting / .card-reveal) */
     .envelope-card {
       position: relative;
       z-index: 2;
@@ -415,9 +422,22 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
       border: 1px solid rgba(232, 180, 196, 0.25);
       overflow: hidden;
-      animation: popOut 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s backwards;
       overflow-y: auto;
       max-height: calc(90vh - 3rem);
+    }
+    .envelope-card.card-waiting {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.96);
+      transition: none;
+      pointer-events: none;
+    }
+    .envelope-card.card-reveal {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      transition: opacity 0.45s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: auto;
     }
 
     .envelope-card::before {
@@ -547,7 +567,7 @@
   <div class="envelope-overlay" id="envelopeOverlay">
     <div class="envelope-content-box">
       <div class="envelope-images" id="envelopeImages"></div>
-      <div class="envelope-card">
+      <div class="envelope-card card-waiting">
         <button type="button" class="close-envelope-btn" id="closeEnvelopeBtn" aria-label="Đóng">×</button>
         <div class="card-image-wrap" id="cardImageWrap"></div>
         <div class="card-text">
@@ -611,7 +631,7 @@ Yêu em.`,
       var phaseTime = 0;
       var totalParticles = 1000;
       var particles = [];
-      var convergeDuration = 7.2;
+      var convergeDuration = 5.2;
       var galaxyRotateSpeed = 0.32;
       var galaxyRadius = 0;
       var galaxyDuration = 3.0;
@@ -863,6 +883,16 @@ Yêu em.`,
         } else {
           cardImageWrap.style.display = 'none';
         }
+        var envelopeCard = document.querySelector('.envelope-card');
+        envelopeCard.classList.remove('card-reveal');
+        envelopeCard.classList.add('card-waiting');
+        setTimeout(function () {
+          envelopeCard.classList.remove('card-waiting');
+          envelopeCard.classList.add('card-reveal');
+          setTimeout(function () {
+            envelopeImages.classList.add('images-fade-out');
+          }, 600);
+        }, 1100);
       }, 600);
     }
 
@@ -875,6 +905,12 @@ Yêu em.`,
     function closeEnvelope() {
       envelopeOverlay.classList.remove('show');
       document.body.style.overflow = '';
+      envelopeImages.classList.remove('images-fade-out');
+      var envelopeCard = document.querySelector('.envelope-card');
+      if (envelopeCard) {
+        envelopeCard.classList.remove('card-reveal');
+        envelopeCard.classList.add('card-waiting');
+      }
     }
 
     closeEnvelopeBtn.addEventListener('click', closeEnvelope);
