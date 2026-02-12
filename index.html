@@ -579,6 +579,8 @@
     </div>
   </div>
 
+  <audio id="bgMusic" loop preload="auto" style="display: none;"></audio>
+
   <script>
     // ========== CẤU HÌNH ==========
     const CONFIG = {
@@ -600,7 +602,8 @@ Yêu em.`,
         'images/photo4.jpg', 'images/photo5.jpg', 'images/photo6.jpg',
         'images/photo7.jpg'
       ],
-      cardImage: 'images/card.jpg'
+      cardImage: 'images/card.jpg',
+      backgroundMusic: 'audio/background.mp3'
     };
 
     // ----- Heart shape (parametric) -----
@@ -798,6 +801,27 @@ Yêu em.`,
 
     greetingMessage.textContent = CONFIG.greetingText;
     letterTitle.textContent = CONFIG.letter.title;
+
+    (function initBgMusic() {
+      if (!CONFIG.backgroundMusic) return;
+      var bgMusic = document.getElementById('bgMusic');
+      bgMusic.src = CONFIG.backgroundMusic;
+      bgMusic.volume = 0.6;
+      function tryPlay() {
+        bgMusic.play().catch(function () {});
+      }
+      tryPlay();
+      function startMusicOnce() {
+        tryPlay();
+        document.removeEventListener('click', startMusicOnce);
+        document.removeEventListener('touchstart', startMusicOnce);
+        document.removeEventListener('keydown', startMusicOnce);
+      }
+      document.addEventListener('click', startMusicOnce);
+      document.addEventListener('touchstart', startMusicOnce);
+      document.addEventListener('keydown', startMusicOnce);
+    })();
+
     letterBody.textContent = CONFIG.letter.body;
     letterSign.textContent = CONFIG.letter.sign;
 
